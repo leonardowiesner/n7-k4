@@ -4,11 +4,14 @@
 <body><div id="c"></div><script>
 (async()=>{const k=location.hash.slice(1);if(!k)return;try{
 const b=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
-const r=await fetch('d.bin',{cache:'no-cache'});if(!r.ok)throw 0;const d=new Uint8Array(await r.arrayBuffer());
 const y=await crypto.subtle.importKey('raw',b(k),'AES-GCM',false,['decrypt']);
+const G=async u=>{const r=await fetch(u,{cache:'no-cache'});if(!r.ok)throw 0;const d=new Uint8Array(await r.arrayBuffer());
 const p=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:d.subarray(0,12)},y,d.subarray(12)));
 const n=new DataView(p.buffer).getUint32(0),x=JSON.parse(new TextDecoder().decode(p.subarray(4,4+n))),f={};let o=4+n;
 for(const[a,l]of x){f[a]=p.subarray(o,o+l);o+=l}
+return f};
+const f=await G('d.bin');
+window.__resto=G('e.bin').then(e=>Object.fromEntries(Object.entries(e).map(([a,v])=>[a.slice(2).replace('.webp',''),URL.createObjectURL(new Blob([v],{type:'image/webp'}))])));window.__resto.catch(()=>{});
 const T=a=>new TextDecoder().decode(f[a]),M={jpg:'image/jpeg',webp:'image/webp',woff2:'font/woff2'},U={};
 const A=s=>s.replace(/asset:([\w.-]+)/g,(_,a)=>U[a]||(U[a]=URL.createObjectURL(new Blob([f['a/'+a]],{type:M[a.split('.').pop()]}))));
 const s=document.createElement('style');s.textContent=A(T('style.css'));document.head.append(s);
